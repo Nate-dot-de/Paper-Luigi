@@ -32,27 +32,27 @@ std::map<uint32_t, std::string> gSymbolMap;
 
 namespace ExpressionZones
 {
-const int cZoneExtent = 10000000;
+	const int cZoneExtent = 10000000;
 #ifdef GAME_SPM
-const int cAddrBase = -270000000;
-const int cFloatBase = -240000000;
+	const int cAddrBase = -270000000;
+	const int cFloatBase = -240000000;
 #else
-const int cAddrBase = -250000000;
-const int cFloatBase = -230000000;
+	const int cAddrBase = -250000000;
+	const int cFloatBase = -230000000;
 #endif
-const int cUFBase = -210000000;
-const int cUWBase = -190000000;
-const int cGSWBase = -170000000;
-const int cLSWBase = -150000000;
-const int cGSWFBase = -130000000;
-const int cLSWFBase = -110000000;
-const int cGFBase = -90000000;
-const int cLFBase = -70000000;
-const int cGWBase = -50000000;
-const int cLWBase = -30000000;
+	const int cUFBase = -210000000;
+	const int cUWBase = -190000000;
+	const int cGSWBase = -170000000;
+	const int cLSWBase = -150000000;
+	const int cGSWFBase = -130000000;
+	const int cLSWFBase = -110000000;
+	const int cGFBase = -90000000;
+	const int cLFBase = -70000000;
+	const int cGWBase = -50000000;
+	const int cLWBase = -30000000;
 }
 
-template<typename... fmt_args>
+template <typename... fmt_args>
 std::string formatString(char *format, fmt_args... args)
 {
 	static char sFormatBuf[512];
@@ -397,9 +397,7 @@ std::string exprToString(uint32_t expr, NumericalFormat fmt = NumericalFormat::D
 std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done = nullptr)
 {
 	auto readLong = [&](uint32_t address)
-	{
-		return _byteswap_ulong(*reinterpret_cast<uint32_t *>(gFileData + address - gBaseAddress));
-	};
+	{ return __builtin_bswap32(*reinterpret_cast<uint32_t *>(gFileData + address - gBaseAddress)); };
 	auto readParm = [&](uint32_t argIndex)
 	{
 		return readLong(address + argIndex * sizeof(uint32_t));
@@ -419,38 +417,38 @@ std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done
 	uint16_t opcode = header & 0xFFFF;
 	uint16_t param_count = (header >> 16 & 0xFFFF);
 
-#define PRINT_ARGS \
-	for (uint32_t i = 0; i < param_count; ++i) \
-	{ \
+#define PRINT_ARGS                              \
+	for (uint32_t i = 0; i < param_count; ++i)  \
+	{                                           \
 		out += " " + exprToString(readParm(i)); \
 	}
 
 #define PASSTHROUGH(value, name) \
-	case value: \
-		out = indent + name; \
-		PRINT_ARGS; \
+	case value:                  \
+		out = indent + name;     \
+		PRINT_ARGS;              \
 		break;
 
 #define INDENT_IN(value, name) \
-	case value: \
-		out = indent + name; \
-		PRINT_ARGS; \
-		addIndent(); \
+	case value:                \
+		out = indent + name;   \
+		PRINT_ARGS;            \
+		addIndent();           \
 		break;
 
 #define INDENT_OUT(value, name) \
-	case value: \
-		removeIndent(); \
-		out = indent + name; \
-		PRINT_ARGS; \
+	case value:                 \
+		removeIndent();         \
+		out = indent + name;    \
+		PRINT_ARGS;             \
 		break;
-	
+
 #define INDENT_OUTIN(value, name) \
-	case value: \
-		removeIndent(); \
-		out = indent + name; \
-		addIndent(); \
-		PRINT_ARGS; \
+	case value:                   \
+		removeIndent();           \
+		out = indent + name;      \
+		addIndent();              \
+		PRINT_ARGS;               \
 		break;
 
 	// Mnemonic handling
@@ -464,40 +462,40 @@ std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done
 			*done = true;
 		}
 		break;
-	PASSTHROUGH(OP_Return,				"return");
+		PASSTHROUGH(OP_Return, "return");
 	case OP_Label:
 		out = formatString("%d:", readParm(0));
 		break;
-	PASSTHROUGH(OP_Goto,				"goto");
-	INDENT_IN(OP_LoopBegin,				"loop");
-	INDENT_OUT(OP_LoopIterate,			"end_loop");
-	PASSTHROUGH(OP_LoopBreak,			"loop_break");
-	PASSTHROUGH(OP_LoopContinue,		"loop_continue");
-	PASSTHROUGH(OP_WaitFrames,			"wait_frames");
-	PASSTHROUGH(OP_WaitMS,				"wait_ms");
-	PASSTHROUGH(OP_WaitUntil,			"wait_until");
-	INDENT_IN(OP_IfStringEqual,			"if_string_eq");
-	INDENT_IN(OP_IfStringNotEqual,		"if_string_ne");
-	INDENT_IN(OP_IfStringLess,			"if_string_lt");
-	INDENT_IN(OP_IfStringGreater,		"if_string_gt");
-	INDENT_IN(OP_IfStringLessEqual,		"if_string_le");
-	INDENT_IN(OP_IfStringGreaterEqual,	"if_string_ge");
-	INDENT_IN(OP_IfFloatEqual,			"if_float_eq");
-	INDENT_IN(OP_IfFloatNotEqual,		"if_float_ne");
-	INDENT_IN(OP_IfFloatLess,			"if_float_lt");
-	INDENT_IN(OP_IfFloatGreater,		"if_float_gt");
-	INDENT_IN(OP_IfFloatLessEqual,		"if_float_le");
-	INDENT_IN(OP_IfFloatGreaterEqual,	"if_float_ge");
-	INDENT_IN(OP_IfIntEqual,			"if_int_eq");
-	INDENT_IN(OP_IfIntNotEqual,			"if_int_ne");
-	INDENT_IN(OP_IfIntLess,				"if_int_lt");
-	INDENT_IN(OP_IfIntGreater,			"if_int_gt");
-	INDENT_IN(OP_IfIntLessEqual,		"if_int_le");
-	INDENT_IN(OP_IfIntGreaterEqual,		"if_int_ge");
-	INDENT_IN(OP_IfBitsSet,				"if_bits_set");
-	INDENT_IN(OP_IfBitsClear,			"if_bits_clear");
-	INDENT_OUTIN(OP_Else,				"else");
-	INDENT_OUT(OP_EndIf,				"endif");
+		PASSTHROUGH(OP_Goto, "goto");
+		INDENT_IN(OP_LoopBegin, "loop");
+		INDENT_OUT(OP_LoopIterate, "end_loop");
+		PASSTHROUGH(OP_LoopBreak, "loop_break");
+		PASSTHROUGH(OP_LoopContinue, "loop_continue");
+		PASSTHROUGH(OP_WaitFrames, "wait_frames");
+		PASSTHROUGH(OP_WaitMS, "wait_ms");
+		PASSTHROUGH(OP_WaitUntil, "wait_until");
+		INDENT_IN(OP_IfStringEqual, "if_string_eq");
+		INDENT_IN(OP_IfStringNotEqual, "if_string_ne");
+		INDENT_IN(OP_IfStringLess, "if_string_lt");
+		INDENT_IN(OP_IfStringGreater, "if_string_gt");
+		INDENT_IN(OP_IfStringLessEqual, "if_string_le");
+		INDENT_IN(OP_IfStringGreaterEqual, "if_string_ge");
+		INDENT_IN(OP_IfFloatEqual, "if_float_eq");
+		INDENT_IN(OP_IfFloatNotEqual, "if_float_ne");
+		INDENT_IN(OP_IfFloatLess, "if_float_lt");
+		INDENT_IN(OP_IfFloatGreater, "if_float_gt");
+		INDENT_IN(OP_IfFloatLessEqual, "if_float_le");
+		INDENT_IN(OP_IfFloatGreaterEqual, "if_float_ge");
+		INDENT_IN(OP_IfIntEqual, "if_int_eq");
+		INDENT_IN(OP_IfIntNotEqual, "if_int_ne");
+		INDENT_IN(OP_IfIntLess, "if_int_lt");
+		INDENT_IN(OP_IfIntGreater, "if_int_gt");
+		INDENT_IN(OP_IfIntLessEqual, "if_int_le");
+		INDENT_IN(OP_IfIntGreaterEqual, "if_int_ge");
+		INDENT_IN(OP_IfBitsSet, "if_bits_set");
+		INDENT_IN(OP_IfBitsClear, "if_bits_clear");
+		INDENT_OUTIN(OP_Else, "else");
+		INDENT_OUT(OP_EndIf, "endif");
 	case OP_SwitchExpr:
 		out = indent + "switchi";
 		PRINT_ARGS;
@@ -510,57 +508,57 @@ std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done
 		addIndent();
 		addIndent();
 		break;
-	INDENT_OUTIN(OP_CaseIntEqual,		"case_int_eq");
-	INDENT_OUTIN(OP_CaseIntNotEqual,	"case_int_ne");
-	INDENT_OUTIN(OP_CaseIntLess,		"case_int_lt");
-	INDENT_OUTIN(OP_CaseIntGreater,		"case_int_gt");
-	INDENT_OUTIN(OP_CaseIntLessEqual,	"case_int_le");
-	INDENT_OUTIN(OP_CaseIntGreaterEqual,"case_int_ge");
-	INDENT_OUTIN(OP_CaseDefault,		"case_default");
-	INDENT_OUTIN(OP_CaseIntEqualAny,	"case_int_eq_any");
-	INDENT_OUTIN(OP_CaseIntNotEqualAll, "case_int_ne_all");
-	INDENT_OUTIN(OP_CaseBitsSet,		"case_bits_set");
-	PASSTHROUGH(OP_EndMultiCase,		"end_multi_case");
-	INDENT_OUTIN(OP_CaseIntRange,		"case_int_range");
-	PASSTHROUGH(OP_SwitchBreak,			"switch_break");
+		INDENT_OUTIN(OP_CaseIntEqual, "case_int_eq");
+		INDENT_OUTIN(OP_CaseIntNotEqual, "case_int_ne");
+		INDENT_OUTIN(OP_CaseIntLess, "case_int_lt");
+		INDENT_OUTIN(OP_CaseIntGreater, "case_int_gt");
+		INDENT_OUTIN(OP_CaseIntLessEqual, "case_int_le");
+		INDENT_OUTIN(OP_CaseIntGreaterEqual, "case_int_ge");
+		INDENT_OUTIN(OP_CaseDefault, "case_default");
+		INDENT_OUTIN(OP_CaseIntEqualAny, "case_int_eq_any");
+		INDENT_OUTIN(OP_CaseIntNotEqualAll, "case_int_ne_all");
+		INDENT_OUTIN(OP_CaseBitsSet, "case_bits_set");
+		PASSTHROUGH(OP_EndMultiCase, "end_multi_case");
+		INDENT_OUTIN(OP_CaseIntRange, "case_int_range");
+		PASSTHROUGH(OP_SwitchBreak, "switch_break");
 	case OP_EndSwitch:
 		removeIndent();
 		removeIndent();
 		out = indent + "end_switch";
 		PRINT_ARGS;
 		break;
-	PASSTHROUGH(OP_SetExprIntToExprInt, "setii");
+		PASSTHROUGH(OP_SetExprIntToExprInt, "setii");
 	case OP_SetExprIntToRaw:
 		out = indent + formatString("setir %s 0x%x", exprToString(readParm(0)).c_str(), readParm(1));
 		break;
-	PASSTHROUGH(OP_SetExprFloatToExprFloat,"setff");
-	PASSTHROUGH(OP_AddInt,				"addi");
-	PASSTHROUGH(OP_SubtractInt,			"subi");
-	PASSTHROUGH(OP_MultiplyInt,			"muli");
-	PASSTHROUGH(OP_DivideInt,			"divi");
-	PASSTHROUGH(OP_ModuloInt,			"modi");
-	PASSTHROUGH(OP_AddFloat,			"addf");
-	PASSTHROUGH(OP_SubtractFloat,		"subf");
-	PASSTHROUGH(OP_MultiplyFloat,		"mulf");
-	PASSTHROUGH(OP_DivideFloat,			"divf");
-	PASSTHROUGH(OP_MemOpSetBaseInt,		"mo_set_base_int");
-	PASSTHROUGH(OP_MemOpReadInt,		"mo_read_int");
-	PASSTHROUGH(OP_MemOpReadInt2,		"mo_read_int2");
-	PASSTHROUGH(OP_MemOpReadInt3,		"mo_read_int3");
-	PASSTHROUGH(OP_MemOpReadInt4,		"mo_read_int4");
-	PASSTHROUGH(OP_MemOpReadIntIndexed,	"mo_read_int_indexed");
-	PASSTHROUGH(OP_MemOpSetBaseFloat,	"mo_set_base_float");
-	PASSTHROUGH(OP_MemOpReadFloat,		"mo_read_float");
-	PASSTHROUGH(OP_MemOpReadFloat2,		"mo_read_float2");
-	PASSTHROUGH(OP_MemOpReadFloat3,		"mo_read_float3");
-	PASSTHROUGH(OP_MemOpReadFloat4,		"mo_read_float4");
-	PASSTHROUGH(OP_MemOpReadFloatIndexed,"mo_read_float_indexed");
+		PASSTHROUGH(OP_SetExprFloatToExprFloat, "setff");
+		PASSTHROUGH(OP_AddInt, "addi");
+		PASSTHROUGH(OP_SubtractInt, "subi");
+		PASSTHROUGH(OP_MultiplyInt, "muli");
+		PASSTHROUGH(OP_DivideInt, "divi");
+		PASSTHROUGH(OP_ModuloInt, "modi");
+		PASSTHROUGH(OP_AddFloat, "addf");
+		PASSTHROUGH(OP_SubtractFloat, "subf");
+		PASSTHROUGH(OP_MultiplyFloat, "mulf");
+		PASSTHROUGH(OP_DivideFloat, "divf");
+		PASSTHROUGH(OP_MemOpSetBaseInt, "mo_set_base_int");
+		PASSTHROUGH(OP_MemOpReadInt, "mo_read_int");
+		PASSTHROUGH(OP_MemOpReadInt2, "mo_read_int2");
+		PASSTHROUGH(OP_MemOpReadInt3, "mo_read_int3");
+		PASSTHROUGH(OP_MemOpReadInt4, "mo_read_int4");
+		PASSTHROUGH(OP_MemOpReadIntIndexed, "mo_read_int_indexed");
+		PASSTHROUGH(OP_MemOpSetBaseFloat, "mo_set_base_float");
+		PASSTHROUGH(OP_MemOpReadFloat, "mo_read_float");
+		PASSTHROUGH(OP_MemOpReadFloat2, "mo_read_float2");
+		PASSTHROUGH(OP_MemOpReadFloat3, "mo_read_float3");
+		PASSTHROUGH(OP_MemOpReadFloat4, "mo_read_float4");
+		PASSTHROUGH(OP_MemOpReadFloatIndexed, "mo_read_float_indexed");
 #ifdef GAME_SPM
-	PASSTHROUGH(OP_ClampInt,			"clampi");
+		PASSTHROUGH(OP_ClampInt, "clampi");
 #endif
-	PASSTHROUGH(OP_SetUserWordBase,		"set_uw_base");
-	PASSTHROUGH(OP_SetUserFlagBase,		"set_uf_base");
-	PASSTHROUGH(OP_AllocateUserWordBase,"alloc_uw");
+		PASSTHROUGH(OP_SetUserWordBase, "set_uw_base");
+		PASSTHROUGH(OP_SetUserFlagBase, "set_uf_base");
+		PASSTHROUGH(OP_AllocateUserWordBase, "alloc_uw");
 	case OP_AndExpr:
 		out = indent + formatString("andi %s %s", exprToString(readParm(0)).c_str(), exprToString(readParm(1), NumericalFormat::Hex).c_str());
 		break;
@@ -573,41 +571,41 @@ std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done
 	case OP_OrRaw:
 		out = indent + formatString("orr %s 0x%X", exprToString(readParm(0)).c_str(), readParm(1));
 		break;
-	PASSTHROUGH(OP_ConvertMSToFrames,	"cvt_ms_f");
-	PASSTHROUGH(OP_ConvertFramesToMS,	"cvt_f_ms");
-	PASSTHROUGH(OP_StoreIntToPtr,		"storei");
-	PASSTHROUGH(OP_StoreFloatToPtr,		"storef");
-	PASSTHROUGH(OP_LoadIntFromPtr,		"loadi");
-	PASSTHROUGH(OP_LoadFloatFromPtr,	"loadf");
-	PASSTHROUGH(OP_StoreIntToPtrExpr,	"storei_ind");
-	PASSTHROUGH(OP_StoreFloatToPtrExpr,	"storef_ind");
-	PASSTHROUGH(OP_LoadIntFromPtrExpr,	"loadi_ind");
-	PASSTHROUGH(OP_LoadFloatFromPtrExpr,"loadf_ind");
-	PASSTHROUGH(OP_CallCppSync,			"callc");
-	PASSTHROUGH(OP_CallScriptAsync,		"callsa");
-	PASSTHROUGH(OP_CallScriptAsyncSaveTID,"callsa_tid");
-	PASSTHROUGH(OP_CallScriptSync,		"callss");
-	PASSTHROUGH(OP_TerminateThread,		"stop_tid");
-	PASSTHROUGH(OP_Jump,				"jump");
-	PASSTHROUGH(OP_SetThreadPriority,	"set_thread_priority");
-	PASSTHROUGH(OP_SetThreadTimeQuantum,"set_thread_quantum");
-	PASSTHROUGH(OP_SetThreadTypeMask,	"set_thread_type_mask");
-	PASSTHROUGH(OP_ThreadSuspendTypes,	"suspend_types");
-	PASSTHROUGH(OP_ThreadResumeTypes,	"resume_types");
-	PASSTHROUGH(OP_ThreadSuspendTypesOther,"suspend_types_other");
-	PASSTHROUGH(OP_ThreadResumeTypesOther,"resume_types_other");
-	PASSTHROUGH(OP_ThreadSuspendTID,	"suspend_tid");
-	PASSTHROUGH(OP_ThreadResumeTID,		"resume_tid");
-	PASSTHROUGH(OP_CheckThreadRunning,	"check_thread_running");
-	INDENT_IN(OP_ThreadStart,			"begin_thread");
-	INDENT_IN(OP_ThreadStartSaveTID,	"begin_thread_tid");
-	INDENT_OUT(OP_ThreadEnd,			"end_thread");
-	INDENT_IN(OP_ThreadChildStart,		"begin_child_thread");
-	INDENT_IN(OP_ThreadChildStartSaveTID,"begin_child_thread_tid");
-	INDENT_OUT(OP_ThreadChildEnd,		"end_child_thread");
-	PASSTHROUGH(OP_DebugOutputString,	"dbg_report");
-	// OP_DebugUnk1
-	PASSTHROUGH(OP_DebugExprToString,	"dbg_expr_to_string");
+		PASSTHROUGH(OP_ConvertMSToFrames, "cvt_ms_f");
+		PASSTHROUGH(OP_ConvertFramesToMS, "cvt_f_ms");
+		PASSTHROUGH(OP_StoreIntToPtr, "storei");
+		PASSTHROUGH(OP_StoreFloatToPtr, "storef");
+		PASSTHROUGH(OP_LoadIntFromPtr, "loadi");
+		PASSTHROUGH(OP_LoadFloatFromPtr, "loadf");
+		PASSTHROUGH(OP_StoreIntToPtrExpr, "storei_ind");
+		PASSTHROUGH(OP_StoreFloatToPtrExpr, "storef_ind");
+		PASSTHROUGH(OP_LoadIntFromPtrExpr, "loadi_ind");
+		PASSTHROUGH(OP_LoadFloatFromPtrExpr, "loadf_ind");
+		PASSTHROUGH(OP_CallCppSync, "callc");
+		PASSTHROUGH(OP_CallScriptAsync, "callsa");
+		PASSTHROUGH(OP_CallScriptAsyncSaveTID, "callsa_tid");
+		PASSTHROUGH(OP_CallScriptSync, "callss");
+		PASSTHROUGH(OP_TerminateThread, "stop_tid");
+		PASSTHROUGH(OP_Jump, "jump");
+		PASSTHROUGH(OP_SetThreadPriority, "set_thread_priority");
+		PASSTHROUGH(OP_SetThreadTimeQuantum, "set_thread_quantum");
+		PASSTHROUGH(OP_SetThreadTypeMask, "set_thread_type_mask");
+		PASSTHROUGH(OP_ThreadSuspendTypes, "suspend_types");
+		PASSTHROUGH(OP_ThreadResumeTypes, "resume_types");
+		PASSTHROUGH(OP_ThreadSuspendTypesOther, "suspend_types_other");
+		PASSTHROUGH(OP_ThreadResumeTypesOther, "resume_types_other");
+		PASSTHROUGH(OP_ThreadSuspendTID, "suspend_tid");
+		PASSTHROUGH(OP_ThreadResumeTID, "resume_tid");
+		PASSTHROUGH(OP_CheckThreadRunning, "check_thread_running");
+		INDENT_IN(OP_ThreadStart, "begin_thread");
+		INDENT_IN(OP_ThreadStartSaveTID, "begin_thread_tid");
+		INDENT_OUT(OP_ThreadEnd, "end_thread");
+		INDENT_IN(OP_ThreadChildStart, "begin_child_thread");
+		INDENT_IN(OP_ThreadChildStartSaveTID, "begin_child_thread_tid");
+		INDENT_OUT(OP_ThreadChildEnd, "end_child_thread");
+		PASSTHROUGH(OP_DebugOutputString, "dbg_report");
+		// OP_DebugUnk1
+		PASSTHROUGH(OP_DebugExprToString, "dbg_expr_to_string");
 	// OP_DebugUnk2
 	// OP_DebugUnk3
 	default:
@@ -622,23 +620,23 @@ std::string disassembleOpcode(uint32_t &address, std::string &indent, bool *done
 	case OP_CallScriptAsync:
 	case OP_CallScriptAsyncSaveTID:
 	case OP_CallScriptSync:
+	{
+		if (!argCrossRefScripts)
+			break;
+
+		uint32_t addr = readLong(address);
+		if (categorizeExpr(addr) != ExpressionType::Address)
+			break;
+
+		if (!isAddrLoaded(addr))
+			break;
+
+		if (std::find(gDisassemblyList.begin(), gDisassemblyList.end(), addr) == gDisassemblyList.end())
 		{
-			if (!argCrossRefScripts)
-				break;
-
-			uint32_t addr = readLong(address);
-			if (categorizeExpr(addr) != ExpressionType::Address)
-				break;
-
-			if (!isAddrLoaded(addr))
-				break;
-
-			if (std::find(gDisassemblyList.begin(), gDisassemblyList.end(), addr) == gDisassemblyList.end())
-			{
-				gDisassemblyList.push_back(addr);
-			}
+			gDisassemblyList.push_back(addr);
 		}
-		break;
+	}
+	break;
 	default:
 		break;
 	}
@@ -672,15 +670,7 @@ int main(int argc, char **argv)
 		namespace po = boost::program_options;
 
 		po::options_description desc("Options");
-		desc.add_options()
-			("help", "Print help message")
-			("start-offset", po::value<std::vector<std::string>>(&argStartOffsetStrings), "Offset to start disassembly from")
-			("start-address", po::value<std::vector<std::string>>(&argStartAddressStrings), "Address to start disassembly from")
-			("start-symbol", po::value<std::vector<std::string>>(&argStartSymbolStrings), "Symbol to start disassembly from")
-			("base-address", po::value<std::string>(&argImageBaseString)->default_value("0x80000000"), "Base address of the input file")
-			("symbol-file", po::value<std::vector<std::string>>(&argSymbolFileNames), "Symbol file")
-			("crossref-scripts", po::value<bool>(&argCrossRefScripts)->default_value(true), "Automatically disassemble referenced scripts")
-			("input-file", po::value<std::string>(&argInputFileName), "Input file");
+		desc.add_options()("help", "Print help message")("start-offset", po::value<std::vector<std::string>>(&argStartOffsetStrings), "Offset to start disassembly from")("start-address", po::value<std::vector<std::string>>(&argStartAddressStrings), "Address to start disassembly from")("start-symbol", po::value<std::vector<std::string>>(&argStartSymbolStrings), "Symbol to start disassembly from")("base-address", po::value<std::string>(&argImageBaseString)->default_value("0x80000000"), "Base address of the input file")("symbol-file", po::value<std::vector<std::string>>(&argSymbolFileNames), "Symbol file")("crossref-scripts", po::value<bool>(&argCrossRefScripts)->default_value(true), "Automatically disassemble referenced scripts")("input-file", po::value<std::string>(&argInputFileName), "Input file");
 
 		po::positional_options_description posOptions;
 		posOptions.add("input-file", -1);
@@ -697,7 +687,7 @@ int main(int argc, char **argv)
 
 	// Load input data
 	gFileData = static_cast<unsigned char *>(loadFile(argInputFileName, &gFileSize));
-	
+
 	for (size_t i = 0; i < argSymbolFileNames.size(); ++i)
 	{
 		loadSymbolMap(argSymbolFileNames[i]);
@@ -744,7 +734,7 @@ int main(int argc, char **argv)
 	}
 
 	for (size_t i = 0; i < gDisassemblyList.size(); ++i)
-	{ 
+	{
 		uint32_t nextAddress = gDisassemblyList[i];
 		printf("\n--- START OF DISASSEMBLY FOR FUNCTION [%s] AT %08X ---\n", lookupSymbol(nextAddress).c_str(), nextAddress);
 		disassembleFunction(nextAddress);

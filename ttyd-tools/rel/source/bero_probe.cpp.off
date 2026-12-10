@@ -1,0 +1,81 @@
+#include "mod.h"
+#include "patch.h"
+#include "console.h"
+
+#include <ttyd/evtmgr.h>
+#include <ttyd/evt_bero.h>
+
+#include <cstring>
+
+#if TTYD_US
+
+namespace mod {
+
+ConIntVar bero_probe("bero_probe", 1);
+ConIntVar bero_hold("bero_hold", 1);
+
+int32_t (*gTrampoline_evt_bero_mapchange)(ttyd::evtmgr::EvtEntry *, bool);
+
+// Could this number be an address inside the GameCube's 24 MB of RAM?
+static bool looksLikePointer(int32_t value)
+{
+	uint32_t v = (uint32_t)value;
+	return v >= 0x80000000 && v < 0x81800000;
+}
+
+MOD_INIT_FUNCTION()
+{
+	gTrampoline_evt_bero_mapchange = patch::hookFunction(
+		ttyd::evt_bero::evt_bero_mapchange,
+		[](ttyd::evtmgr::EvtEntry *evt, bool isFirstCall) -> int32_t
+		{
+			static int heldFrames = 0;
+			static bool released = false;
+
+			int32_t *args = (int32_t *)evt->currentCommandArguments;
+
+			if (isFirstCall)
+			{
+				heldFrames = 0;
+				released = false;
+
+				if (bero_probe.value > 0)
+				{
+					for (int i = 0; i < 3; ++i)
+					{
+						const char *text = (const char *)args[i];
+						bool printable = looksLikePointer(args[i]) && text[0] >= 0x20 && text[0] < 0x7f;
+						if (printable)
+							gConsole->logError("bero arg%d = %x \"%.20s\"\n", i, (unsigned)args[i], text);
+						else
+							gConsole->logError("bero arg%d = %x\n", i, (unsigned)args[i]);
+					}
+				}
+			}
+
+			bool isBoat = looksLikePointer(args[0]) && !strcmp((const char *)args[0], "muj_20");
+
+			if (bero_hold.value > 0 && isBoat && !released)
+			{
+				if (heldFrames == 0)
+					gConsole->logError("holding muj_20 request\n");
+
+				if (heldFrames < 180)
+				{
+					
+					++heldFrames;
+					return 0; 
+				}
+
+				released = true;
+				gConsole->logError("releasing muj_20 request\n");
+				return gTrampoline_evt_bero_mapchange(evt, true);
+			}
+
+			return gTrampoline_evt_bero_mapchange(evt, isFirstCall);
+		});
+}
+
+}
+
+#endif

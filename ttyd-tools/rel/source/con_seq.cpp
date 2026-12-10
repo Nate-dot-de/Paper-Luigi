@@ -7,9 +7,11 @@
 
 #include <cstdio>
 
+#include <ttyd/evt_msg.h>
+
 namespace mod {
 
-ConIntVar seq_logo_skip("seq_logo_skip", 1);
+ConIntVar seq_logo_skip("seq_logo_skip", 0);
 
 void (*gTrampoline_seq_logoMain)(ttyd::seqdrv::SeqInfo *);
 

@@ -1387,3 +1387,6 @@
 802beff4:SIProbe
 802bf018:SISetSamplingRate
 802bf0fc:SIRefreshSamplingRate
+800d284c:evt_msg_print
+80007c2c:seq_mapChangeMain
+800e6840:evt_mario_set_pose

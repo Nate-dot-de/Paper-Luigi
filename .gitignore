@@ -259,3 +259,10 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+
+
+# TTYD REL build outputs
+/ttyd-tools/rel/build.*/
+/ttyd-tools/rel/rel.*.elf
+/ttyd-tools/rel/rel.*.rel
+/ttyd-tools/rel/rel.*.gci

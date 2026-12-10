@@ -1,17 +1,11 @@
 #include "platform.h"
 
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-
-static unsigned int sOldCodePageID;
-
 void setupConsoleCodePage()
 {
-	sOldCodePageID = GetConsoleOutputCP();
-	SetConsoleOutputCP(CP_UTF8);
+    // Linux terminals normally use UTF-8.
 }
 
 void resetConsoleCodePage()
 {
-	SetConsoleOutputCP(sOldCodePageID);
+    // Nothing to restore on Linux.
 }
